@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
-import { FiArrowUpRight, FiGrid, FiMail, FiX } from "react-icons/fi";
+import { FiArrowUpRight, FiDownload, FiGrid, FiMail, FiX } from "react-icons/fi";
+import cardImage from "./assets/card.png";
 import Water from "./Water";
 
 type Theme = "light" | "dark";
@@ -133,11 +134,15 @@ export default function ComingSoon() {
 
       {!loading && (
         <div className={`page ${pageVisible ? "is-ready" : ""}`}>
-          <header className="relative z-30 flex items-center justify-between px-5 py-4">
+          <header className="site-header relative z-30">
             <button type="button" className="btn" onClick={() => setServices(true)}>
               <FiGrid aria-hidden /> Our services
             </button>
-            <ThemeSwitch />
+            <a className="btn header-download" href={cardImage} download="samaips-card.png" aria-label="Download card">
+              <FiDownload aria-hidden />
+              <span className="header-download-label">Download card</span>
+            </a>
+            <div className="site-header-theme"><ThemeSwitch /></div>
           </header>
 
           <h1 className="sr-only">Coming soon</h1>

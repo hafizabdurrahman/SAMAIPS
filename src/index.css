@@ -53,6 +53,15 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 .page { position: relative; height: 100vh; height: 100dvh; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
 .page.is-ready { opacity: 1; }
 
+.site-header {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: .5rem;
+  padding: 1rem max(1.25rem, env(safe-area-inset-right)) 1rem max(1.25rem, env(safe-area-inset-left));
+}
+.site-header > :first-child { justify-self: start; }
+.header-download { grid-column: 2; justify-self: center; white-space: nowrap; }
+.site-header-theme { justify-self: end; }
+
 .loader { transition: transform .7s cubic-bezier(.76, 0, .24, 1); }
 .loader.is-exiting { transform: translateX(100%); }
 
@@ -76,8 +85,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 
 /* Contact details: shown just under "Coming", where SOON started */
 .reveal {
-  position: absolute; z-index: 20; left: 50%; translate: -50% 0;
-  top: calc(4.5rem + min(13vw, 11svh) * 1.1 + 1rem);
+  position: absolute; z-index: 20; left: 50%; top: 50%; translate: -50% -50%;
   width: min(26rem, calc(100% - 2.5rem));
   opacity: 0; transform: translateY(1rem); pointer-events: none;
   transition: opacity .6s ease, transform .6s ease;
@@ -128,6 +136,16 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 /* Modal entrance */
 @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
 .rise { animation: rise .5s ease-out both; }
+
+@media (max-width: 480px) {
+  .site-header {
+    grid-template-columns: minmax(0, 1fr) auto;
+    padding: .75rem max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
+  }
+  .site-header > :first-child { grid-column: 1; grid-row: 1; }
+  .site-header-theme { grid-column: 2; grid-row: 1; }
+  .header-download { grid-column: 1 / -1; grid-row: 2; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .page { transition: none; }
