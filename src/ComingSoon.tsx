@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { FiArrowUpRight, FiDownload, FiGrid, FiMail, FiX } from "react-icons/fi";
-import cardImage from "./assets/card.png";
+import cardImage from "./assets/card.jpg";
 import Water from "./Water";
 
 type Theme = "light" | "dark";
@@ -125,57 +125,70 @@ export default function ComingSoon() {
   }, []);
   const reveal = useCallback(() => setRevealed(true), []);
   const close = useCallback(() => setServices(false), []);
-  const coming = useRef<HTMLSpanElement>(null);
+  const slot = useRef<HTMLDivElement>(null);
   const letters = useRef<(HTMLSpanElement | null)[]>([]);
+  const ghosts = useRef<(SVGTextElement | null)[]>([]);
 
   return (
     <>
       {loading && <Loader onDone={done} />}
 
       {!loading && (
-        <div className={`page ${pageVisible ? "is-ready" : ""}`}>
-          <header className="site-header relative z-30">
+        <div className={`page ${pageVisible ? "is-ready" : ""} ${revealed ? "is-revealed" : ""}`}>
+          <header className="site-header">
             <button type="button" className="btn" onClick={() => setServices(true)}>
-              <FiGrid aria-hidden /> Our services
+              <FiGrid aria-hidden /> Services
             </button>
-            <a className="btn header-download" href={cardImage} download="samaips-card.png" aria-label="Download card">
-              <FiDownload aria-hidden />
-              <span className="header-download-label">Download card</span>
-            </a>
-            <div className="site-header-theme"><ThemeSwitch /></div>
+            <div className="site-header-actions">
+              <a className="btn header-download" href={cardImage} download="samaips-card.jpg" aria-label="Download card">
+                <FiDownload aria-hidden />
+                Card
+              </a>
+              <ThemeSwitch />
+            </div>
           </header>
 
-          <h1 className="sr-only">Coming soon</h1>
-          <span ref={coming} className="coming font-script" aria-hidden="true">Coming</span>
+          {/* Dashed outline of SOON, drawn on the exact spots the letters start from.
+              Each letter's outline fades in only once that letter has left its spot. */}
+          <svg className="soon-outline" aria-hidden="true">
+            {WORD.map((ch, i) => (
+              <text key={i} ref={(el) => { ghosts.current[i] = el; }} className="soon-ghost">{ch}</text>
+            ))}
+          </svg>
           {WORD.map((ch, i) => (
             <span key={i} ref={(el) => { letters.current[i] = el; }} className="letter font-display" aria-hidden="true">
               {ch}
             </span>
           ))}
 
-          <Water letters={letters} anchor={coming} onSettled={reveal} />
+          <Water letters={letters} ghosts={ghosts} slot={slot} onSettled={reveal} />
 
-          {/* Appears where SOON was, once the letters have sunk to the seabed */}
-          <section aria-labelledby="contact-title" className={`reveal ${revealed ? "is-on" : ""}`} inert={!revealed}>
-            <h2 id="contact-title" className="reveal-title">Get in touch</h2>
-            <address className="contact-list">
-              {CONTACTS.map(({ label, value, href, Icon, external }) => (
-                <a
-                  key={label}
-                  className="contact-link"
-                  href={href}
-                  {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                >
-                  <span className="contact-icon"><Icon aria-hidden /></span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-xs text-muted">{label}</span>
-                    <span className="block truncate font-bold">{value}</span>
-                  </span>
-                  <FiArrowUpRight className="contact-arrow" aria-hidden />
-                </a>
-              ))}
-            </address>
-          </section>
+          <main className="stage">
+            <h1 className="sr-only">Coming soon</h1>
+            <span className="coming font-script" aria-hidden="true">Coming</span>
+            <div ref={slot} className="soon-slot" aria-hidden="true" />
+
+            <section aria-labelledby="contact-title" className={`reveal ${revealed ? "is-on" : ""}`} inert={!revealed}>
+              <h2 id="contact-title" className="reveal-title">Get in touch</h2>
+              <address className="contact-list">
+                {CONTACTS.map(({ label, value, href, Icon, external }) => (
+                  <a
+                    key={label}
+                    className="contact-link"
+                    href={href}
+                    {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  >
+                    <span className="contact-icon"><Icon aria-hidden /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-xs text-muted">{label}</span>
+                      <span className="block truncate font-bold">{value}</span>
+                    </span>
+                    <FiArrowUpRight className="contact-arrow" aria-hidden />
+                  </a>
+                ))}
+              </address>
+            </section>
+          </main>
         </div>
       )}
 

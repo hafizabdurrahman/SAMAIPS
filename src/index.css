@@ -13,6 +13,7 @@
   --fg: #202124;
   --muted: #5f6368;
   --line: #dadce0;
+  --ghost: #bdc1c6;
   --water-top: 47 182 176;
   --water-deep: 6 52 60;
   --sand: 232 211 160;
@@ -27,6 +28,7 @@
   --fg: #e8eaed;
   --muted: #9aa0a6;
   --line: #3c4043;
+  --ghost: #5f6368;
   --water-top: 29 125 128;
   --water-deep: 3 26 32;
   --sand: 138 117 80;
@@ -50,17 +52,16 @@
 html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-body); transition: background-color .3s, color .3s; }
 
-.page { position: relative; height: 100vh; height: 100dvh; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
+.page { --soon: min(36vw, 24svh); --script: min(15vw, 10svh); position: relative; height: 100vh; height: 100dvh; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
 .page.is-ready { opacity: 1; }
 
 .site-header {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  position: relative; z-index: 20; display: grid; grid-template-columns: minmax(0, 1fr) auto;
   align-items: center; gap: .5rem;
   padding: 1rem max(1.25rem, env(safe-area-inset-right)) 1rem max(1.25rem, env(safe-area-inset-left));
 }
 .site-header > :first-child { justify-self: start; }
-.header-download { grid-column: 2; justify-self: center; white-space: nowrap; }
-.site-header-theme { justify-self: end; }
+.site-header-actions { display: flex; align-items: center; justify-self: end; gap: .5rem; }
 
 .loader { transition: transform .7s cubic-bezier(.76, 0, .24, 1); }
 .loader.is-exiting { transform: translateX(100%); }
@@ -70,23 +71,36 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 .water-back { z-index: 4; }
 .water-front { z-index: 10; }
 
-/* "Coming" script line and the SOON letters (Water.tsx moves the letters with transform) */
+/* Hero. Row 1: "Coming". Row 2: SOON. Row 3: contacts.
+   Everything is in normal flow under the header, so nothing can overlap it. */
+.stage { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0 1.25rem; }
 .coming {
-  position: absolute; z-index: 6; top: 4.5rem; left: 50%; translate: -50% 0;
-  font-size: min(13vw, 11svh); line-height: 1.1; white-space: nowrap;
-  pointer-events: none; user-select: none;
+  grid-area: 1 / 1; position: relative; z-index: 6; margin-bottom: calc(var(--soon) * .12);
+  font-size: var(--script); line-height: 1.2; white-space: nowrap; pointer-events: none; user-select: none;
 }
+.soon-slot { grid-area: 2 / 1; width: 100%; height: calc(var(--soon) * .8); }
+
+/* Dashed SOON: covers the whole page so it shares Water.tsx's coordinates */
+.soon-outline {
+  position: absolute; inset: 0; z-index: 3; width: 100%; height: 100%;
+  overflow: visible; pointer-events: none; transition: opacity .5s ease;
+}
+.soon-ghost {
+  fill: none; stroke: var(--ghost); stroke-width: 2px; stroke-dasharray: 1 5; stroke-linecap: round;
+  font-family: var(--font-display); font-size: var(--soon); opacity: 0; transition: opacity .4s ease .2s;
+}
+.soon-ghost.is-shown { opacity: .8; }
 .letter {
   position: absolute; z-index: 6; top: 0; left: 0; opacity: 0;
-  font-size: min(32vw, 32svh); line-height: .8;
+  font-size: var(--soon); line-height: .8;
   cursor: grab; touch-action: none; user-select: none; will-change: transform;
 }
 .letter:active { cursor: grabbing; }
 
-/* Contact details: shown just under "Coming", where SOON started */
+/* Contact details sit below the dashed SOON */
 .reveal {
-  position: absolute; z-index: 20; left: 50%; top: 50%; translate: -50% -50%;
-  width: min(26rem, calc(100% - 2.5rem));
+  grid-area: 3 / 1; margin-top: calc(var(--soon) * .12); position: relative; z-index: 20;
+  width: min(26rem, 100%);
   opacity: 0; transform: translateY(1rem); pointer-events: none;
   transition: opacity .6s ease, transform .6s ease;
 }
@@ -94,7 +108,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 
 .reveal-title {
   margin: 0 0 .75rem; text-align: center;
-  font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+  font-size: .9rem; font-weight: 700; color: var(--muted);
 }
 .contact-list { display: grid; gap: .6rem; font-style: normal; }
 .contact-link {
@@ -114,7 +128,7 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 
 /* Buttons */
 .btn {
-  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer; white-space: nowrap; text-decoration: none;
   border: 1px solid var(--line); border-radius: 999px; padding: .6rem 1.1rem;
   background: var(--bg); color: var(--fg); font-weight: 700; font-size: .875rem;
   transition: background-color .2s, transform .2s;
@@ -137,19 +151,24 @@ body { background: var(--bg); color: var(--fg); font-family: var(--font-body); t
 @keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
 .rise { animation: rise .5s ease-out both; }
 
-@media (max-width: 480px) {
-  .site-header {
-    grid-template-columns: minmax(0, 1fr) auto;
-    padding: .75rem max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
-  }
-  .site-header > :first-child { grid-column: 1; grid-row: 1; }
-  .site-header-theme { grid-column: 2; grid-row: 1; }
-  .header-download { grid-column: 1 / -1; grid-row: 2; }
+@media (max-width: 360px) {
+  .site-header { padding-inline: .75rem; }
+  .site-header .btn:not(.icon-btn) { padding-inline: .75rem; }
+}
+
+/* Short screens (phone held sideways): contacts side by side */
+@media (max-height: 520px) {
+  .page { --soon: min(36vw, 20svh); --script: min(15vw, 8svh); }
+  .site-header { padding-block: .5rem; }
+  .reveal-title { margin-bottom: .35rem; }
+  .contact-link { padding-block: .4rem; }
+  .reveal { width: min(36rem, 100%); }
+  .contact-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .page { transition: none; }
   .loader { transition-duration: 1ms; }
   .rise { animation: none; }
-  .reveal, .contact-link, .contact-arrow { transition: none; }
+  .reveal, .contact-link, .contact-arrow, .soon-outline, .soon-ghost { transition: none; }
 }
