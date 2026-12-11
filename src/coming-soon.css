@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Fonts: place the .ttf files in /public/fonts */
+@font-face { font-family: "Bebas Neue"; src: url("/fonts/BebasNeue-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Antonio"; src: url("/fonts/Antonio-Variable.ttf") format("truetype"); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/Manrope-Variable.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+
+/* Light theme */
+:root, [data-theme="light"] {
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --fg: #101424;
+  --muted: #555b6e;
+  --line: #d9dce5;
+  --accent: #2547e8;
+  --accent-fg: #ffffff;
+  color-scheme: light;
+}
+
+/* Dark theme */
+[data-theme="dark"] {
+  --bg: #0d1020;
+  --surface: #151a2e;
+  --fg: #eef0f7;
+  --muted: #a3a9bd;
+  --line: #2a3049;
+  --accent: #8ea2ff;
+  --accent-fg: #0d1020;
+  color-scheme: dark;
+}
+
+/* Tailwind tokens: bg-bg, text-fg, font-display, etc. */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+
+  --font-display: "Bebas Neue", "Oswald", Impact, sans-serif; /* hero */
+  --font-heading: "Antonio", "Oswald", Impact, sans-serif;    /* section headings */
+  --font-body: "Manrope", system-ui, sans-serif;              /* body text */
+}
+
+body { margin: 0; }

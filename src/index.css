@@ -1,111 +1,137 @@
+@import "tailwindcss";
+
+/* Fonts: put the .ttf files in /public/fonts */
+@font-face { font-family: "Bebas Neue"; src: url("/fonts/BebasNeue-Regular.ttf") format("truetype"); font-display: swap; }
+@font-face { font-family: "Antonio"; src: url("/fonts/Antonio-Variable.ttf") format("truetype"); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: "Manrope"; src: url("/fonts/Manrope-Variable.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: "Dancing Script"; src: url("/fonts/DancingScript-Variable.ttf") format("truetype"); font-weight: 400 700; font-display: swap; }
+
+/* Light theme. The water/sand/weed values are space-separated RGB because Water.tsx wraps them in rgb(...) */
 :root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
-
-  --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
-
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+  --bg: #ffffff;
+  --surface: #f1f3f4;
+  --fg: #202124;
+  --muted: #5f6368;
+  --line: #dadce0;
+  --water-top: 47 182 176;
+  --water-deep: 6 52 60;
+  --sand: 232 211 160;
+  --sand-deep: 201 169 106;
+  --weed: 47 143 91;
+  color-scheme: light;
+}
+/* Dark theme */
+:root[data-theme="dark"] {
+  --bg: #202124;
+  --surface: #303134;
+  --fg: #e8eaed;
+  --muted: #9aa0a6;
+  --line: #3c4043;
+  --water-top: 29 125 128;
+  --water-deep: 3 26 32;
+  --sand: 138 117 80;
+  --sand-deep: 90 74 48;
+  --weed: 31 107 70;
+  color-scheme: dark;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #16171d;
-    --border: #2e303a;
-    --code-bg: #1f2028;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.15);
-    --accent-border: rgba(192, 132, 252, 0.5);
-    --social-bg: rgba(47, 48, 58, 0.5);
-    --shadow:
-      rgba(0, 0, 0, 0.4) 0 10px 15px -3px, rgba(0, 0, 0, 0.25) 0 4px 6px -2px;
-  }
-
-  #social .button-icon {
-    filter: invert(1) brightness(2);
-  }
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-display: "Bebas Neue", Impact, sans-serif;
+  --font-heading: "Antonio", Impact, sans-serif;
+  --font-script: "Dancing Script", cursive;
+  --font-body: "Manrope", system-ui, sans-serif;
 }
 
-#root {
-  width: 1126px;
-  max-width: 100%;
-  margin: 0 auto;
-  text-align: center;
-  border-inline: 1px solid var(--border);
-  min-height: 100svh;
-  display: flex;
-  flex-direction: column;
-  box-sizing: border-box;
-}
+html, body, #root { width: 100%; height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
+body { background: var(--bg); color: var(--fg); font-family: var(--font-body); transition: background-color .3s, color .3s; }
 
-body {
-  margin: 0;
-}
+.page { position: relative; height: 100vh; height: 100dvh; overflow: hidden; opacity: 0; transition: opacity .6s ease; }
+.page.is-ready { opacity: 1; }
 
-h1,
-h2 {
-  font-family: var(--heading);
-  font-weight: 500;
-  color: var(--text-h);
-}
+.loader { transition: transform .7s cubic-bezier(.76, 0, .24, 1); }
+.loader.is-exiting { transform: translateX(100%); }
 
-h1 {
-  font-size: 56px;
-  letter-spacing: -1.68px;
-  margin: 32px 0;
-  @media (max-width: 1024px) {
-    font-size: 36px;
-    margin: 20px 0;
-  }
-}
-h2 {
-  font-size: 24px;
-  line-height: 118%;
-  letter-spacing: -0.24px;
-  margin: 0 0 8px;
-  @media (max-width: 1024px) {
-    font-size: 20px;
-  }
-}
-p {
-  margin: 0;
-}
+/* Water: back canvas sits behind the letters, front canvas in front of them */
+.water { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.water-back { z-index: 4; }
+.water-front { z-index: 10; }
 
-code,
-.counter {
-  font-family: var(--mono);
-  display: inline-flex;
-  border-radius: 4px;
-  color: var(--text-h);
+/* "Coming" script line and the SOON letters (Water.tsx moves the letters with transform) */
+.coming {
+  position: absolute; z-index: 6; top: 4.5rem; left: 50%; translate: -50% 0;
+  font-size: min(13vw, 11svh); line-height: 1.1; white-space: nowrap;
+  pointer-events: none; user-select: none;
 }
+.letter {
+  position: absolute; z-index: 6; top: 0; left: 0; opacity: 0;
+  font-size: min(32vw, 32svh); line-height: .8;
+  cursor: grab; touch-action: none; user-select: none; will-change: transform;
+}
+.letter:active { cursor: grabbing; }
 
-code {
-  font-size: 15px;
-  line-height: 135%;
-  padding: 4px 8px;
-  background: var(--code-bg);
+/* Contact details: shown just under "Coming", where SOON started */
+.reveal {
+  position: absolute; z-index: 20; left: 50%; translate: -50% 0;
+  top: calc(4.5rem + min(13vw, 11svh) * 1.1 + 1rem);
+  width: min(26rem, calc(100% - 2.5rem));
+  opacity: 0; transform: translateY(1rem); pointer-events: none;
+  transition: opacity .6s ease, transform .6s ease;
+}
+.reveal.is-on { opacity: 1; transform: none; pointer-events: auto; }
+
+.reveal-title {
+  margin: 0 0 .75rem; text-align: center;
+  font-size: .75rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--muted);
+}
+.contact-list { display: grid; gap: .6rem; font-style: normal; }
+.contact-link {
+  display: flex; align-items: center; gap: .9rem;
+  padding: .75rem 1rem .75rem .75rem; border-radius: 1rem;
+  border: 1px solid var(--line); background: var(--bg); color: var(--fg); text-decoration: none;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 6px 20px -10px rgb(0 0 0 / .18);
+  transition: background-color .2s, border-color .2s, transform .2s;
+}
+.contact-link:hover { background: var(--surface); transform: translateY(-2px); }
+.contact-icon {
+  display: grid; place-items: center; flex: none; width: 2.5rem; height: 2.5rem;
+  border-radius: .75rem; background: var(--surface); font-size: 1.15rem;
+}
+.contact-arrow { flex: none; font-size: 1.1rem; color: var(--muted); transition: color .2s, translate .2s; }
+.contact-link:hover .contact-arrow { color: var(--fg); translate: 2px -2px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 999px; padding: .6rem 1.1rem;
+  background: var(--bg); color: var(--fg); font-weight: 700; font-size: .875rem;
+  transition: background-color .2s, transform .2s;
+}
+.btn:hover { background: var(--surface); transform: translateY(-2px); }
+.icon-btn { justify-content: center; width: 2.5rem; height: 2.5rem; padding: 0; font-size: 1.1rem; }
+.btn:focus-visible, .contact-link:focus-visible, .switch:focus-visible { outline: 2px solid var(--fg); outline-offset: 3px; }
+
+/* Theme switch: sun and moon always visible */
+.switch { position: relative; display: grid; grid-template-columns: 2rem 2rem; padding: 3px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; }
+.knob { position: absolute; top: 3px; left: 3px; width: 2rem; height: 2rem; border-radius: 50%; background: var(--fg); transition: transform .3s cubic-bezier(.4, 1.4, .6, 1); }
+.switch[aria-checked="true"] .knob { transform: translateX(2rem); }
+.icon { position: relative; width: 1rem; height: 1rem; margin: .5rem; fill: none; stroke: var(--muted); stroke-width: 2.4; stroke-linecap: round; }
+.switch[aria-checked="false"] .sun, .switch[aria-checked="true"] .moon { stroke: var(--bg); }
+
+/* Loader */
+.count { position: absolute; left: max(1.25rem, env(safe-area-inset-left)); bottom: max(1rem, env(safe-area-inset-bottom)); font-size: min(34vw, 40svh); line-height: .75; font-variant-numeric: tabular-nums; }
+
+/* Modal entrance */
+@keyframes rise { from { opacity: 0; translate: 0 1.5rem; } }
+.rise { animation: rise .5s ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .page { transition: none; }
+  .loader { transition-duration: 1ms; }
+  .rise { animation: none; }
+  .reveal, .contact-link, .contact-arrow { transition: none; }
 }
